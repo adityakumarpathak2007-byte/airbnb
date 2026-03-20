@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}Book Flight - AirBNB Clone{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="form-section">
+                <h2><i class="fas fa-plane"></i> Book Flight {{ flight.flight_number }}</h2>
+
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5>Flight Information</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Airline:</strong> {{ flight.airline_name }}</p>
+                                <p><strong>From:</strong> {{ flight.departure_city }}</p>
+                                <p><strong>Departure:</strong> {{ flight.departure_time }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>To:</strong> {{ flight.arrival_city }}</p>
+                                <p><strong>Arrival:</strong> {{ flight.arrival_time }}</p>
+                                <p><strong>Duration:</strong> {{ flight.duration_hours|floatformat:1 }} hours</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <h5 class="mb-3">Passenger Details</h5>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="{{ form.first_name.id_for_label }}">First Name *</label>
+                                {{ form.first_name }}
+                                {% if form.first_name.errors %}
+                                    <div class="text-danger small">{{ form.first_name.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="{{ form.last_name.id_for_label }}">Last Name *</label>
+                                {{ form.last_name }}
+                                {% if form.last_name.errors %}
+                                    <div class="text-danger small">{{ form.last_name.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="{{ form.email.id_for_label }}">Email *</label>
+                                {{ form.email }}
+                                {% if form.email.errors %}
+                                    <div class="text-danger small">{{ form.email.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="{{ form.phone.id_for_label }}">Phone *</label>
+                                {{ form.phone }}
+                                {% if form.phone.errors %}
+                                    <div class="text-danger small">{{ form.phone.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="{{ form.passport_number.id_for_label }}">Passport Number *</label>
+                                {{ form.passport_number }}
+                                {% if form.passport_number.errors %}
+                                    <div class="text-danger small">{{ form.passport_number.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="{{ form.number_of_passengers.id_for_label }}">Number of Passengers *</label>
+                                {{ form.number_of_passengers }}
+                                <small class="form-text text-muted">Available seats: {{ flight.available_seats }}</small>
+                                {% if form.number_of_passengers.errors %}
+                                    <div class="text-danger small">{{ form.number_of_passengers.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-credit-card"></i> Continue to Payment
+                        </button>
+                        <a href="{% url 'flight_search' %}" class="btn btn-outline-secondary">Back to Search</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card sticky-top" style="top: 20px;">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Price Summary</h5>
+                </div>
+                <div class="card-body">
+                    <p id="price-per-passenger">
+                        Price per Passenger: <span class="float-end">${{ flight.base_price }}</span>
+                    </p>
+                    <p id="total-price-display">
+                        Number of Passengers: <span class="float-end" id="passengers">1</span>
+                    </p>
+                    <hr>
+                    <h6 id="total-amount">
+                        Total: <span class="float-end text-danger fw-bold">${{ flight.base_price }}</span>
+                    </h6>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const passengerInput = document.querySelector('input[name="number_of_passengers"]');
+    
+    function updatePrice() {
+        const passengers = parseInt(passengerInput.value) || 1;
+        const pricePerPassenger = {{ flight.base_price }};
+        const total = passengers * pricePerPassenger;
+        
+        document.getElementById('passengers').textContent = passengers;
+        document.getElementById('total-amount').innerHTML = `Total: <span class="float-end text-danger fw-bold">$${total.toFixed(2)}</span>`;
+    }
+    
+    passengerInput.addEventListener('change', updatePrice);
+    updatePrice();
+});
+</script>
+{% endblock %}

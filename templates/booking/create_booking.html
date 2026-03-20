@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}Book Property - AirBNB Clone{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="form-section">
+                <h2><i class="fas fa-calendar-alt"></i> Book {{ property.title }}</h2>
+
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5>Property Information</h5>
+                        {% if property.image %}
+                            <img src="{{ property.image.url }}" style="max-width: 300px; border-radius: 8px; margin-bottom: 1rem;">
+                        {% endif %}
+                        <p><strong>Location:</strong> {{ property.location }}, {{ property.city }}</p>
+                        <p><strong>Bedrooms:</strong> {{ property.bedrooms }} | <strong>Bathrooms:</strong> {{ property.bathrooms }}</p>
+                        <p><strong>Max Guests:</strong> {{ property.max_guests }}</p>
+                        <p><strong>Price per Night:</strong> <span class="text-danger fw-bold">${{ property.price_per_night }}</span></p>
+                    </div>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="form-group mb-3">
+                        <label for="{{ form.check_in_date.id_for_label }}">Check-in Date *</label>
+                        {{ form.check_in_date }}
+                        {% if form.check_in_date.errors %}
+                            <div class="text-danger small">{{ form.check_in_date.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="{{ form.check_out_date.id_for_label }}">Check-out Date *</label>
+                        {{ form.check_out_date }}
+                        {% if form.check_out_date.errors %}
+                            <div class="text-danger small">{{ form.check_out_date.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="{{ form.number_of_guests.id_for_label }}">Number of Guests *</label>
+                        {{ form.number_of_guests }}
+                        <small class="form-text text-muted">Maximum: {{ property.max_guests }}</small>
+                        {% if form.number_of_guests.errors %}
+                            <div class="text-danger small">{{ form.number_of_guests.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="{{ form.special_requests.id_for_label }}">Special Requests</label>
+                        {{ form.special_requests }}
+                        {% if form.special_requests.errors %}
+                            <div class="text-danger small">{{ form.special_requests.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="alert alert-info" id="price-summary" style="display: none;">
+                        <p class="mb-0"><strong>Estimated Cost:</strong> <span id="total-nights">0</span> nights × ${{ property.price_per_night }} = <span id="total-price" class="text-danger fw-bold">$0</span></p>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-credit-card"></i> Continue to Payment
+                        </button>
+                        <a href="{% url 'property_detail' property.id %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card sticky-top" style="top: 20px;">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Price Details</h5>
+                </div>
+                <div class="card-body">
+                    <p>
+                        <span>${{ property.price_per_night }}</span> × <span id="nights">0</span> nights: 
+                        <span class="float-end" id="subtotal">$0</span>
+                    </p>
+                    <p>
+                        Tax (5%): <span class="float-end" id="tax">$0</span>
+                    </p>
+                    <p>
+                        Service Fee (10%): <span class="float-end" id="service_fee">$0</span>
+                    </p>
+                    <hr>
+                    <p class="fw-bold">
+                        Total: <span class="float-end text-danger" id="grand_total">$0</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const checkinInput = document.querySelector('input[name="check_in_date"]');
+    const checkoutInput = document.querySelector('input[name="check_out_date"]');
+
+    function calculatePrice() {
+        const checkin = new Date(checkinInput.value);
+        const checkout = new Date(checkoutInput.value);
+        
+        if (checkin && checkout && checkout > checkin) {
+            const nights = Math.floor((checkout - checkin) / (1000 * 60 * 60 * 24));
+            const pricePerNight = {{ property.price_per_night }};
+            const subtotal = nights * pricePerNight;
+            const tax = subtotal * 0.05;
+            const serviceFee = subtotal * 0.10;
+            const total = subtotal + tax + serviceFee;
+
+            document.getElementById('nights').textContent = nights;
+            document.getElementById('total-nights').textContent = nights;
+            document.getElementById('subtotal').textContent = '$' + subtotal.toFixed(2);
+            document.getElementById('tax').textContent = '$' + tax.toFixed(2);
+            document.getElementById('service_fee').textContent = '$' + serviceFee.toFixed(2);
+            document.getElementById('grand_total').textContent = '$' + total.toFixed(2);
+            document.getElementById('total-price').textContent = '$' + total.toFixed(2);
+            document.getElementById('price-summary').style.display = 'block';
+        }
+    }
+
+    checkinInput.addEventListener('change', calculatePrice);
+    checkoutInput.addEventListener('change', calculatePrice);
+});
+</script>
+{% endblock %}

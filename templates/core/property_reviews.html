@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Reviews - {{ property.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row">
+        <!-- Reviews Section -->
+        <div class="col-lg-8">
+            <div class="mb-4">
+                <h2 class="mb-4"><i class="fas fa-comments"></i> Guest Reviews</h2>
+
+                <!-- Rating Summary -->
+                <div class="card mb-4 shadow-sm">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-3 text-center border-end">
+                                <h1 class="display-5 text-primary fw-bold">{{ property.average_rating|floatformat:1 }}</h1>
+                                <div class="mb-2">
+                                    {% for i in "12345" %}
+                                        {% if i|add:0 <= property.average_rating %}
+                                            <i class="fas fa-star text-warning"></i>
+                                        {% else %}
+                                            <i class="far fa-star text-warning"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                                <p class="text-muted">Based on {{ property.reviews_count }} reviews</p>
+                            </div>
+                            <div class="col-md-9">
+                                <!-- Rating Breakdown -->
+                                {% regroup reviews by rating as reviews_by_rating %}
+                                {% for rating_group in reviews_by_rating %}
+                                    <div class="d-flex align-items-center mb-2">
+                                        <span class="me-2 text-muted" style="min-width: 30px;">{{ rating_group.grouper }}★</span>
+                                        <div class="progress flex-grow-1" style="height: 8px;">
+                                            <div class="progress-bar bg-warning" role="progressbar" style="width: {% widthratio rating_group.list|length property.reviews_count 100 %}%"></div>
+                                        </div>
+                                        <span class="ms-2 text-muted">{{ rating_group.list|length }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Options -->
+                <div class="mb-4">
+                    <div class="btn-group" role="group">
+                        <input type="radio" class="btn-check" name="review-filter" id="all-reviews" value="all" checked>
+                        <label class="btn btn-outline-primary" for="all-reviews">
+                            All Reviews ({{ property.reviews_count }})
+                        </label>
+
+                        <input type="radio" class="btn-check" name="review-filter" id="recent-reviews" value="recent">
+                        <label class="btn btn-outline-primary" for="recent-reviews">
+                            Most Recent
+                        </label>
+
+                        <input type="radio" class="btn-check" name="review-filter" id="helpful" value="helpful">
+                        <label class="btn btn-outline-primary" for="helpful">
+                            Most Helpful
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Individual Reviews -->
+                <div class="reviews-container">
+                    {% for review in reviews %}
+                        <div class="card mb-3 shadow-sm review-card">
+                            <div class="card-body">
+                                <!-- Review Header -->
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div class="d-flex align-items-center">
+                                        {% if review.reviewer.profile.profile_image %}
+                                            <img src="{{ review.reviewer.profile.profile_image.url }}" alt="{{ review.reviewer.username }}" class="rounded-circle me-3" style="width: 40px; height: 40px; object-fit: cover;">
+                                        {% else %}
+                                            <div class="rounded-circle me-3 bg-light d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                                <i class="fas fa-user text-muted"></i>
+                                            </div>
+                                        {% endif %}
+                                        <div>
+                                            <h6 class="mb-0">{{ review.reviewer.first_name }} {{ review.reviewer.last_name }}</h6>
+                                            <small class="text-muted">
+                                                Stayed {{ review.created_at|date:"M d, Y" }}
+                                                {% if review.is_verified_booking %}
+                                                    <span class="badge bg-success ms-2"><i class="fas fa-check"></i> Verified</span>
+                                                {% endif %}
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="mb-1">
+                                            {% for i in "12345" %}
+                                                {% if i|add:0 <= review.rating %}
+                                                    <i class="fas fa-star text-warning"></i>
+                                                {% else %}
+                                                    <i class="far fa-star text-muted"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </div>
+                                        <small class="text-muted">{{ review.rating }} out of 5</small>
+                                    </div>
+                                </div>
+
+                                <!-- Review Title and Comment -->
+                                <h5 class="card-title">{{ review.title }}</h5>
+                                <p class="card-text">{{ review.comment }}</p>
+
+                                <!-- Review Images -->
+                                {% if review.images.all %}
+                                    <div class="mb-3">
+                                        <div class="row g-2">
+                                            {% for image in review.images.all %}
+                                                <div class="col-auto">
+                                                    <img src="{{ image.image.url }}" alt="Review photo" class="img-thumbnail" style="width: 80px; height: 80px; object-fit: cover; cursor: pointer;" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-image="{{ image.image.url }}">
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+
+                                <!-- Detailed Ratings -->
+                                {% if review.cleanliness_rating or review.communication_rating %}
+                                    <div class="row small text-muted mb-3">
+                                        <div class="col-auto">
+                                            <strong>Cleanliness:</strong> 
+                                            {% for i in "12345" %}
+                                                {% if i|add:0 <= review.cleanliness_rating %}<i class="fas fa-star text-warning"></i>{% endif %}
+                                            {% endfor %}
+                                        </div>
+                                        <div class="col-auto">
+                                            <strong>Communication:</strong> 
+                                            {% for i in "12345" %}
+                                                {% if i|add:0 <= review.communication_rating %}<i class="fas fa-star text-warning"></i>{% endif %}
+                                            {% endfor %}
+                                        </div>
+                                        <div class="col-auto">
+                                            <strong>Location:</strong> 
+                                            {% for i in "12345" %}
+                                                {% if i|add:0 <= review.location_rating %}<i class="fas fa-star text-warning"></i>{% endif %}
+                                            {% endfor %}
+                                        </div>
+                                        <div class="col-auto">
+                                            <strong>Value:</strong> 
+                                            {% for i in "12345" %}
+                                                {% if i|add:0 <= review.value_rating %}<i class="fas fa-star text-warning"></i>{% endif %}
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+
+                                <!-- Review Footer -->
+                                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                                    <div>
+                                        <button class="btn btn-sm btn-outline-secondary helpful-btn">
+                                            <i class="fas fa-thumbs-up"></i> Helpful ({{ review.helpful_count }})
+                                        </button>
+                                    </div>
+                                    {% if user == review.reviewer or user == property.owner %}
+                                        <div>
+                                            <button class="btn btn-sm btn-outline-danger">
+                                                <i class="fas fa-trash"></i> Delete
+                                            </button>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> No reviews yet. Be the first to review this property!
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if page_obj %}
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page=1">First</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                                </li>
+                            {% endif %}
+
+                            {% for num in page_obj.paginator.page_range %}
+                                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                            {% endfor %}
+
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm sticky-top" style="top: 20px;">
+                <div class="card-body">
+                    <h5 class="card-title mb-3"><i class="fas fa-pencil-alt"></i> Share Your Experience</h5>
+                    <p class="text-muted small mb-3">Help other travelers by sharing your stay at {{ property.title }}</p>
+                    <a href="{% url 'write_review' property.id %}" class="btn btn-primary w-100 mb-3">
+                        <i class="fas fa-star me-2"></i> Write a Review
+                    </a>
+                    
+                    <hr>
+                    
+                    <h6 class="mb-3">Share This Property</h6>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary btn-sm"><i class="fab fa-facebook"></i> Share on Facebook</button>
+                        <button class="btn btn-outline-info btn-sm"><i class="fab fa-twitter"></i> Share on Twitter</button>
+                        <button class="btn btn-outline-success btn-sm"><i class="fab fa-whatsapp"></i> Share on WhatsApp</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Image Modal -->
+<div class="modal fade" id="imageModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Review Photo</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="fullImage" src="" alt="Full size review photo" class="img-fluid">
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const imageModal = document.getElementById('imageModal');
+imageModal.addEventListener('show.bs.modal', function(e) {
+    const img = e.relatedTarget;
+    const imageSrc = img.getAttribute('data-bs-image');
+    document.getElementById('fullImage').src = imageSrc;
+});
+</script>
+{% endblock %}

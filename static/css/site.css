@@ -1,0 +1,262 @@
+:root {
+    --primary-color: #ff6b6b;
+    --secondary-color: #4ecdc4;
+    --dark-color: #2c3e50;
+    --light-color: #ecf0f1;
+    --text-color: #333;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--text-color);
+    background-color: #f8f9fa;
+}
+
+/* Navbar */
+.navbar {
+    background-color: transparent;
+    box-shadow: none;
+    padding: 0.75rem 0;
+}
+
+.navbar-brand {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--primary-color) !important;
+}
+
+.nav-link {
+    color: var(--text-color) !important;
+    margin: 0 0.4rem;
+    transition: color 0.2s;
+}
+
+.nav-link:hover {
+    color: var(--primary-color) !important;
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    padding: 0.5rem 1.25rem;
+    border-radius: 20px;
+    transition: all 0.2s;
+}
+
+.btn-primary:hover {
+    background-color: #ff5252;
+    border-color: #ff5252;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(255, 107, 107, 0.18);
+}
+
+.btn-secondary {
+    background-color: var(--secondary-color);
+    border-color: var(--secondary-color);
+}
+
+.btn-secondary:hover {
+    background-color: #3db8ad;
+    border-color: #3db8ad;
+}
+
+/* Cards */
+.card {
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+}
+
+.card-img-top {
+    height: 250px;
+    object-fit: cover;
+}
+
+.card-body {
+    padding: 1.25rem;
+}
+
+/* Property Cards */
+.property-card {
+    position: relative;
+}
+
+.property-card .card-img-top {
+    position: relative;
+    overflow: hidden;
+}
+
+.property-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background-color: var(--primary-color);
+    color: white;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.property-price {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+.property-rating {
+    color: #ffc107;
+    font-size: 0.95rem;
+}
+
+/* Hero Section */
+.hero {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    padding: 4.5rem 0;
+    text-align: center;
+}
+
+.hero h1 {
+    font-size: 2.6rem;
+    font-weight: 700;
+    margin-bottom: 0.8rem;
+}
+
+.hero p {
+    font-size: 1.05rem;
+    margin-bottom: 1.6rem;
+}
+
+/* Search Bar */
+.search-container {
+    background: rgba(255,255,255,0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 1.6rem;
+    border-radius: 12px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.08);
+    margin: -3rem auto 2rem;
+    max-width: 960px;
+    position: relative;
+    z-index: 10;
+    border: 1px solid rgba(255,255,255,0.35);
+}
+
+/* When navbar is fixed add a subtle blurred background */
+.navbar.fixed-top.navbar-transparent {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+/* Ensure body content isn't hidden under fixed navbar */
+body {
+    padding-top: 70px;
+}
+
+.search-input {
+    border: 1px solid #e6e6e6;
+    padding: 0.6rem;
+    border-radius: 8px;
+}
+
+.search-input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 10px rgba(255, 107, 107, 0.12);
+}
+
+/* Footer */
+.footer {
+    background-color: var(--dark-color);
+    color: white;
+    padding: 2.5rem 0 1rem;
+    margin-top: 3.5rem;
+}
+
+.footer h5 {
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+}
+
+.footer a {
+    color: #bdc3c7;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.footer a:hover {
+    color: var(--primary-color);
+}
+
+.footer-bottom {
+    text-align: center;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    margin-top: 1.5rem;
+}
+
+/* Booking panel specific styles */
+.booking-panel .card {
+    background: rgba(255,255,255,0.85);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.booking-panel .card .card-body {
+    padding: 1rem;
+}
+
+.price-breakdown {
+    background: rgba(250,250,250,0.6);
+    padding: 0.6rem;
+    border-radius: 8px;
+    font-size: 0.95rem;
+}
+
+.booking-panel .btn-primary {
+    border-radius: 10px;
+}
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+    .hero h1 {
+        font-size: 1.8rem;
+    }
+
+    .hero p {
+        font-size: 0.95rem;
+    }
+
+    .search-container {
+        margin: -2.2rem 1rem 1rem;
+    }
+
+    .card-img-top {
+        height: 200px;
+    }
+}
+
+/* Utility classes */
+.text-muted {
+    color: #6c757d !important;
+}
+
+.container-fluid {
+    padding: 0 1rem;
+}

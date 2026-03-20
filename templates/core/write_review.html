@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Write Review - {{ property.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Property Card -->
+            <div class="card mb-4 shadow-sm">
+                <div class="row g-0">
+                    <div class="col-md-3">
+                        {% if property.image %}
+                        <img src="{{ property.image.url }}" class="img-fluid rounded-start" alt="{{ property.title }}" style="height: 150px; object-fit: cover;">
+                        {% endif %}
+                    </div>
+                    <div class="col-md-9">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ property.title }}</h5>
+                            <p class="card-text text-muted">{{ property.city }}, {{ property.state }}</p>
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-star text-warning"></i>
+                                <span class="ms-2">{{ property.average_rating|floatformat:1 }} ({{ property.reviews_count }} reviews)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Review Form -->
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-pen"></i> Share Your Experience</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <!-- Overall Rating -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Overall Rating <span class="text-danger">*</span></label>
+                            <div class="rating-input">
+                                {% for value, label in form.rating.field.choices %}
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input rating-option" type="radio" name="rating" id="rating_{{ value }}" value="{{ value }}" {% if form.rating.value == value %}checked{% endif %}>
+                                        <label class="form-check-label" for="rating_{{ value }}">
+                                            {% for i in "12345" %}
+                                                {% if i|add:0 <= value %}
+                                                    <i class="fas fa-star text-warning"></i>
+                                                {% else %}
+                                                    <i class="far fa-star text-warning"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </label>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            {% if form.rating.errors %}
+                                <div class="text-danger mt-2">{{ form.rating.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Title -->
+                        <div class="mb-3">
+                            <label for="{{ form.title.id_for_label }}" class="form-label fw-bold">Review Title</label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                                <div class="text-danger mt-2">{{ form.title.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Comment -->
+                        <div class="mb-4">
+                            <label for="{{ form.comment.id_for_label }}" class="form-label fw-bold">Your Review</label>
+                            {{ form.comment }}
+                            <small class="form-text text-muted">Minimum 10 characters</small>
+                            {% if form.comment.errors %}
+                                <div class="text-danger mt-2">{{ form.comment.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Detailed Ratings -->
+                        <div class="accordion mb-4" id="detailedRatings">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#detailsCollapse">
+                                        <i class="fas fa-sliders-h me-2"></i> Detailed Ratings (Optional)
+                                    </button>
+                                </h2>
+                                <div id="detailsCollapse" class="accordion-collapse collapse" data-bs-parent="#detailedRatings">
+                                    <div class="accordion-body">
+                                        <!-- Cleanliness Rating -->
+                                        <div class="mb-3">
+                                            <label class="form-label">Cleanliness</label>
+                                            <div class="star-rating">
+                                                {% for i in "12345" %}
+                                                    <input type="radio" name="cleanliness_rating" value="{{ i }}" id="cleanliness_{{ i }}" class="d-none">
+                                                    <label for="cleanliness_{{ i }}" class="star"><i class="fas fa-star"></i></label>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+
+                                        <!-- Communication Rating -->
+                                        <div class="mb-3">
+                                            <label class="form-label">Communication</label>
+                                            <div class="star-rating">
+                                                {% for i in "12345" %}
+                                                    <input type="radio" name="communication_rating" value="{{ i }}" id="communication_{{ i }}" class="d-none">
+                                                    <label for="communication_{{ i }}" class="star"><i class="fas fa-star"></i></label>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+
+                                        <!-- Location Rating -->
+                                        <div class="mb-3">
+                                            <label class="form-label">Location</label>
+                                            <div class="star-rating">
+                                                {% for i in "12345" %}
+                                                    <input type="radio" name="location_rating" value="{{ i }}" id="location_{{ i }}" class="d-none">
+                                                    <label for="location_{{ i }}" class="star"><i class="fas fa-star"></i></label>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+
+                                        <!-- Value Rating -->
+                                        <div class="mb-3">
+                                            <label class="form-label">Value for Money</label>
+                                            <div class="star-rating">
+                                                {% for i in "12345" %}
+                                                    <input type="radio" name="value_rating" value="{{ i }}" id="value_{{ i }}" class="d-none">
+                                                    <label for="value_{{ i }}" class="star"><i class="fas fa-star"></i></label>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-paper-plane me-2"></i> Submit Review
+                            </button>
+                            <a href="{{ property.get_absolute_url }}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-times me-2"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Reviews Guidelines -->
+            <div class="alert alert-info mt-4">
+                <h6 class="alert-heading"><i class="fas fa-lightbulb"></i> Tips for a Great Review</h6>
+                <ul class="mb-0">
+                    <li>Be honest and constructive</li>
+                    <li>Share specific experiences (not just "Good" or "Bad")</li>
+                    <li>Mention details that help future guests (cleanliness, noise level, Wi-Fi speed)</li>
+                    <li>Respect other users' privacy</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.star-rating {
+    display: flex;
+    gap: 10px;
+    font-size: 24px;
+}
+
+.star-rating input:checked ~ label .fa-star {
+    color: #ffc107;
+}
+
+.star-rating label {
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.star-rating label:hover {
+    transform: scale(1.2);
+    color: #ffc107;
+}
+
+.rating-input .form-check {
+    margin-right: 15px;
+}
+
+.rating-input .form-check-label {
+    margin-left: 5px;
+    cursor: pointer;
+}
+</style>
+{% endblock %}

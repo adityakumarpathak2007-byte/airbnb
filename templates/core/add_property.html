@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Property - AirBNB Clone{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="form-section">
+        <h2><i class="fas fa-home"></i> Add New Property</h2>
+        
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="{{ form.title.id_for_label }}">Title *</label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                            <div class="text-danger small">{{ form.title.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="{{ form.property_type.id_for_label }}">Property Type *</label>
+                        {{ form.property_type }}
+                        {% if form.property_type.errors %}
+                            <div class="text-danger small">{{ form.property_type.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.description.id_for_label }}">Description *</label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                    <div class="text-danger small">{{ form.description.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="{{ form.location.id_for_label }}">Location Address *</label>
+                        {{ form.location }}
+                        {% if form.location.errors %}
+                            <div class="text-danger small">{{ form.location.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="{{ form.city.id_for_label }}">City *</label>
+                        {{ form.city }}
+                        {% if form.city.errors %}
+                            <div class="text-danger small">{{ form.city.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="{{ form.state.id_for_label }}">State *</label>
+                        {{ form.state }}
+                        {% if form.state.errors %}
+                            <div class="text-danger small">{{ form.state.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="{{ form.zip_code.id_for_label }}">Zip Code *</label>
+                        {{ form.zip_code }}
+                        {% if form.zip_code.errors %}
+                            <div class="text-danger small">{{ form.zip_code.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="{{ form.price_per_night.id_for_label }}">Price Per Night *</label>
+                        {{ form.price_per_night }}
+                        {% if form.price_per_night.errors %}
+                            <div class="text-danger small">{{ form.price_per_night.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="{{ form.bedrooms.id_for_label }}">Bedrooms *</label>
+                        {{ form.bedrooms }}
+                        {% if form.bedrooms.errors %}
+                            <div class="text-danger small">{{ form.bedrooms.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="{{ form.bathrooms.id_for_label }}">Bathrooms *</label>
+                        {{ form.bathrooms }}
+                        {% if form.bathrooms.errors %}
+                            <div class="text-danger small">{{ form.bathrooms.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="{{ form.max_guests.id_for_label }}">Max Guests *</label>
+                        {{ form.max_guests }}
+                        {% if form.max_guests.errors %}
+                            <div class="text-danger small">{{ form.max_guests.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="{{ form.meal_option.id_for_label }}">Meal Option *</label>
+                        {{ form.meal_option }}
+                        {% if form.meal_option.errors %}
+                            <div class="text-danger small">{{ form.meal_option.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="{{ form.latitude.id_for_label }}">Latitude *</label>
+                        {{ form.latitude }}
+                        {% if form.latitude.errors %}
+                            <div class="text-danger small">{{ form.latitude.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="{{ form.longitude.id_for_label }}">Longitude *</label>
+                        {{ form.longitude }}
+                        {% if form.longitude.errors %}
+                            <div class="text-danger small">{{ form.longitude.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.amenities.id_for_label }}">Amenities *</label>
+                {{ form.amenities }}
+                <small class="form-text text-muted">Separate amenities with commas</small>
+                {% if form.amenities.errors %}
+                    <div class="text-danger small">{{ form.amenities.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.image.id_for_label }}">Main Image *</label>
+                {{ form.image }}
+                {% if form.image.errors %}
+                    <div class="text-danger small">{{ form.image.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="{{ form.available_from.id_for_label }}">Available From *</label>
+                        {{ form.available_from }}
+                        {% if form.available_from.errors %}
+                            <div class="text-danger small">{{ form.available_from.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="{{ form.available_to.id_for_label }}">Available To *</label>
+                        {{ form.available_to }}
+                        {% if form.available_to.errors %}
+                            <div class="text-danger small">{{ form.available_to.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-save"></i> Add Property
+                </button>
+                <a href="{% url 'home' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

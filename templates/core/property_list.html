@@ -1,0 +1,361 @@
+{% extends 'base.html' %}
+
+{% block title %}Properties - AirBNB Clone{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Browse Properties</h1>
+    <div class="d-flex justify-content-end mb-3">
+        <button id="toggleMap" class="btn btn-outline-primary btn-sm me-2">
+            <i class="fas fa-map"></i> Show Map View
+        </button>
+    </div>
+
+    <div class="row">
+        <!-- Filters Sidebar -->
+        <div class="col-md-3 mb-4">
+            <div class="filter-section">
+                <h4>Filters</h4>
+                <form method="GET" action="{% url 'property_list' %}">
+                    <!-- Search -->
+                    <div class="form-group">
+                        <label for="search">Search</label>
+                        <input type="text" class="form-control" id="search" name="search" value="{{ request.GET.search }}" placeholder="Property name, location...">
+                    </div>
+
+                    <!-- Property Type -->
+                    <div class="form-group">
+                        <label for="property_type">Property Type</label>
+                        <select class="form-select" id="property_type" name="property_type">
+                            <option value="">All Types</option>
+                            {% for key, value in property_types %}
+                                <option value="{{ key }}" {% if request.GET.property_type == key %}selected{% endif %}>{{ value }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Price Range -->
+                    <div class="form-group">
+                        <label>Price Range</label>
+                        <div class="row">
+                            <div class="col-6">
+                                <input type="number" class="form-control" name="min_price" placeholder="Min" value="{{ request.GET.min_price }}">
+                            </div>
+                            <div class="col-6">
+                                <input type="number" class="form-control" name="max_price" placeholder="Max" value="{{ request.GET.max_price }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bedrooms -->
+                    <div class="form-group">
+                        <label for="bedrooms">Minimum Bedrooms</label>
+                        <input type="number" class="form-control" id="bedrooms" name="bedrooms" min="1" value="{{ request.GET.bedrooms }}">
+                    </div>
+
+                    <!-- Bathrooms -->
+                    <div class="form-group">
+                        <label for="bathrooms">Minimum Bathrooms</label>
+                        <input type="number" class="form-control" id="bathrooms" name="bathrooms" min="1" value="{{ request.GET.bathrooms }}">
+                    </div>
+
+                    <!-- Guests -->
+                    <div class="form-group">
+                        <label for="max_guests">Guests</label>
+                        <input type="number" class="form-control" id="max_guests" name="max_guests" min="1" value="{{ request.GET.max_guests }}">
+                    </div>
+
+                    <!-- Meal Option -->
+                    <div class="form-group">
+                        <label for="meal_option">Meal Option</label>
+                        <select class="form-select" id="meal_option" name="meal_option">
+                            <option value="">All Options</option>
+                            {% for key, value in meal_options %}
+                                <option value="{{ key }}" {% if request.GET.meal_option == key %}selected{% endif %}>{{ value }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 mt-3">
+                        <i class="fas fa-search"></i> Apply Filters
+                    </button>
+                    <a href="{% url 'property_list' %}" class="btn btn-outline-secondary w-100 mt-2">Clear Filters</a>
+                </form>
+            </div>
+        </div>
+
+        <!-- Properties Grid -->
+        <div class="col-md-9">
+            <!-- Map Container -->
+            <div id="mapContainer" class="mb-4" style="height:450px; display:none; border-radius:12px; overflow:hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.15); background-color: #f0f0f0;">
+                <div id="propertiesMap" style="width:100%; height:100%;"></div>
+            </div>
+            {% if properties %}
+                <div class="row">
+                    {% for property in properties %}
+                    <div class="col-md-6 lg-4 mb-4">
+                        <div class="card property-card h-100">
+                            <div class="position-relative">
+                                {% if property.image %}
+                                    <img src="{{ property.image.url }}" class="card-img-top" alt="{{ property.title }}">
+                                {% else %}
+                                    <img src="https://via.placeholder.com/400x250?text=Property" class="card-img-top" alt="{{ property.title }}">
+                                {% endif %}
+                                <span class="property-badge">${{ property.price_per_night }}/night</span>
+                                {% if user.is_authenticated %}
+                                    <button class="btn btn-light btn-sm position-absolute" style="top: 15px; left: 15px; border-radius: 50%; width: 45px; height: 45px; padding: 0;" onclick="addToWishlist({{ property.id }})">
+                                        <i class="fas fa-heart"></i>
+                                    </button>
+                                {% endif %}
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title">{{ property.title }}</h5>
+                                <p class="card-text text-muted small">{{ property.location }}</p>
+                                
+                                <div class="mb-3">
+                                    <span class="property-rating">
+                                        <i class="fas fa-star"></i> {{ property.rating|floatformat:1 }} ({{ property.reviews_count }})
+                                    </span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <small>
+                                        <i class="fas fa-bed text-primary"></i> {{ property.bedrooms }} Beds •
+                                        <i class="fas fa-bath text-primary"></i> {{ property.bathrooms }} Baths •
+                                        <i class="fas fa-users text-primary"></i> {{ property.max_guests }} Guests
+                                    </small>
+                                </div>
+
+                                <div class="mb-3">
+                                    <span class="badge bg-info me-2">{{ property.property_type|title }}</span>
+                                    <span class="badge bg-success">{{ property.meal_option|title }}</span>
+                                </div>
+
+                                <p class="card-text">{{ property.description|truncatewords:20 }}</p>
+
+                                <div class="d-grid gap-2">
+                                    <a href="{% url 'property_detail' property.id %}" class="btn btn-primary btn-sm">View Details</a>
+                                    {% if user.is_authenticated %}
+                                        <a href="{% url 'create_booking' property.id %}" class="btn btn-secondary btn-sm">Book Now</a>
+                                    {% else %}
+                                        <a href="{% url 'login' %}" class="btn btn-secondary btn-sm">Book Now</a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if is_paginated %}
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">First</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Previous</a>
+                            </li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Next</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Last</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            {% else %}
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-info-circle"></i> No properties found matching your criteria. Try adjusting your filters.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+// Build properties data for map
+var propertiesData = [
+{% for property in properties %}
+  {
+    id: {{ property.id }},
+    lat: {{ property.latitude|default:"40.7128" }},
+    lng: {{ property.longitude|default:"-74.0060" }},
+    title: "{{ property.title|escapejs }}",
+    price: "${{ property.price_per_night }}",
+    bedrooms: {{ property.bedrooms }},
+    bathrooms: {{ property.bathrooms }},
+    url: "{% url 'property_detail' property.id %}"
+  }{% if not forloop.last %},{% endif %}
+{% endfor %}
+];
+
+// Initialize Leaflet map
+var _mapInstance = null;
+
+function initPropertiesMap(){
+    if (!propertiesData.length) {
+        console.warn('No properties data available');
+        return;
+    }
+    
+    if (window._propertiesMapInited) return;
+    
+    // Wait for Leaflet to load
+    if (typeof L === 'undefined') {
+        console.warn('Leaflet is not loaded yet, retrying...');
+        setTimeout(initPropertiesMap, 500);
+        return;
+    }
+    
+    window._propertiesMapInited = true;
+    
+    try {
+        // Calculate bounds from all properties
+        var bounds = [[propertiesData[0].lat, propertiesData[0].lng]];
+        propertiesData.forEach(function(p) {
+            bounds.push([p.lat, p.lng]);
+        });
+        
+        // Initialize map
+        _mapInstance = L.map('propertiesMap').fitBounds(bounds, { padding: [50, 50] });
+        
+        // Add tile layer with better attribution
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 19,
+        }).addTo(_mapInstance);
+        
+        // Add markers for each property
+        propertiesData.forEach(function(p){
+            if (!p.lat || !p.lng) return;
+            
+            var popupContent = '<div class="map-popup"><strong>' + p.title + '</strong>' +
+                '<br><i class="fas fa-dollar-sign"></i> ' + p.price + '/night' +
+                '<br><i class="fas fa-bed"></i> ' + p.bedrooms + ' bed(s), <i class="fas fa-bath"></i> ' + p.bathrooms + ' bath(s)' +
+                '<br><a href="' + p.url + '" class="btn btn-sm btn-primary mt-2">View Details</a></div>';
+            
+            var marker = L.marker([p.lat, p.lng]).addTo(_mapInstance);
+            marker.bindPopup(popupContent);
+        });
+        
+        console.log('Map initialized with ' + propertiesData.length + ' properties');
+    } catch(error) {
+        console.error('Error initializing map:', error);
+    }
+}
+
+// Toggle map view
+document.getElementById('toggleMap').addEventListener('click', function(){
+    var container = document.getElementById('mapContainer');
+    if (container.style.display === 'none') {
+        container.style.display = 'block';
+        // Give the DOM time to render, then initialize the map
+        setTimeout(initPropertiesMap, 100);
+        this.innerHTML = '<i class="fas fa-list"></i> Hide Map View';
+    } else {
+        container.style.display = 'none';
+        this.innerHTML = '<i class="fas fa-map"></i> Show Map View';
+    }
+});
+
+function addToWishlist(propertyId) {
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '{% url "wishlist" %}';
+    
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'property_id';
+    input.value = propertyId;
+    
+    const action = document.createElement('input');
+    action.type = 'hidden';
+    action.name = 'action';
+    action.value = 'add';
+    
+    const csrf = document.createElement('input');
+    csrf.type = 'hidden';
+    csrf.name = 'csrfmiddlewaretoken';
+    csrf.value = '{{ csrf_token }}';
+    
+    form.appendChild(input);
+    form.appendChild(action);
+    form.appendChild(csrf);
+    document.body.appendChild(form);
+    form.submit();
+}
+</script>
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-sA+e2R0kQ4nQb0+g8nYxj0QbP5Q5p1p2bQ4g8A6u0Xk=" crossorigin=""/>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-3aTqJ9WY3MmOo4W2AvZTvC1qJVrM8rIv48xN+lXp8I=" crossorigin=""></script>
+
+<style>
+    #mapContainer {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        background-color: #f0f0f0;
+        border: 1px solid #e0e0e0;
+    }
+    
+    .map-popup {
+        font-size: 12px;
+        white-space: normal;
+        min-width: 200px;
+        padding: 10px;
+    }
+    
+    .map-popup strong {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 13px;
+    }
+    
+    .map-popup a {
+        white-space: nowrap;
+        display: inline-block;
+        margin-top: 5px;
+    }
+    
+    /* Leaflet control styling */
+    .leaflet-control-attribution {
+        background-color: rgba(255, 255, 255, 0.8) !important;
+    }
+    
+    .leaflet-control-zoom {
+        border: none !important;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.15) !important;
+    }
+    
+    .leaflet-control-zoom a {
+        background-color: white !important;
+        color: #333 !important;
+        border: 1px solid #ddd !important;
+    }
+    
+    .leaflet-control-zoom a:hover {
+        background-color: #f5f5f5 !important;
+    }
+</style>
+{% endblock %}

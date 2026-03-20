@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - AirBNB Clone{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <h1>Find Your Perfect Stay Anywhere</h1>
+        <p>Discover unique properties and book amazing accommodations worldwide</p>
+    </div>
+</section>
+
+<!-- Quick Search Bar -->
+<div class="search-container">
+    <form method="POST" action="{% url 'property_list' %}">
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-8">
+                <input type="text" name="search" class="form-control search-input" placeholder="Where are you going?">
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="container">
+    <div class="row mt-5">
+        <div class="col-md-3 mb-4 text-center">
+            <div class="feature-card">
+                <i class="fas fa-home fa-3x text-primary mb-3" style="color: var(--primary-color);"></i>
+                <h5>Wide Selection</h5>
+                <p>Choose from thousands of unique properties</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4 text-center">
+            <div class="feature-card">
+                <i class="fas fa-lock fa-3x text-primary mb-3" style="color: var(--primary-color);"></i>
+                <h5>Safe & Secure</h5>
+                <p>Verified hosts and secure payment options</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4 text-center">
+            <div class="feature-card">
+                <i class="fas fa-headset fa-3x text-primary mb-3" style="color: var(--primary-color);"></i>
+                <h5>24/7 Support</h5>
+                <p>Round-the-clock customer service available</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4 text-center">
+            <div class="feature-card">
+                <i class="fas fa-plane fa-3x text-primary mb-3" style="color: var(--primary-color);"></i>
+                <h5>Book Flights</h5>
+                <p>Book flights and accommodations together</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured Properties -->
+    <section class="mt-5 mb-5">
+        <h2 class="mb-4" style="color: var(--dark-color);"><i class="fas fa-star text-warning"></i> Featured Properties</h2>
+        <div class="row">
+            {% for property in properties %}
+            <div class="col-md-4 mb-4">
+                <div class="card property-card">
+                    <div class="position-relative">
+                        {% if property.image %}
+                            <img src="{{ property.image.url }}" class="card-img-top" alt="{{ property.title }}">
+                        {% else %}
+                            <img src="https://via.placeholder.com/400x250?text=Property" class="card-img-top" alt="{{ property.title }}">
+                        {% endif %}
+                        <span class="property-badge">${{ property.price_per_night }}/night</span>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ property.title }}</h5>
+                        <p class="card-text text-muted">{{ property.location }}</p>
+                        <div class="mb-3">
+                            <span class="property-rating">
+                                <i class="fas fa-star"></i> {{ property.rating|floatformat:1 }} ({{ property.reviews_count }} reviews)
+                            </span>
+                        </div>
+                        <p class="card-text">
+                            <small>
+                                <i class="fas fa-bed"></i> {{ property.bedrooms }} Beds •
+                                <i class="fas fa-bath"></i> {{ property.bathrooms }} Baths
+                            </small>
+                        </p>
+                        <p class="card-text">
+                            <small><span class="badge bg-info">{{ property.property_type|title }}</span></small>
+                        </p>
+                        <p class="card-text">
+                            <small><span class="badge bg-success">{{ property.meal_option|title }}</span></small>
+                        </p>
+                        <a href="{% url 'property_detail' property.id %}" class="btn btn-primary btn-sm w-100 mt-3">View Details</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center">
+                <p class="text-muted">No properties available at the moment.</p>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4">
+            <a href="{% url 'property_list' %}" class="btn btn-primary btn-lg">Explore All Properties</a>
+        </div>
+    </section>
+
+    <!-- Special Offers -->
+    <section class="mt-5 mb-5">
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <div class="card" style="background: linear-gradient(135deg, var(--primary-color), #ff9999);">
+                    <div class="card-body text-white">
+                        <h5 class="card-title">Exclusive Offers</h5>
+                        <p class="card-text">Get up to 30% discount on your first booking with our exclusive offers.</p>
+                        <a href="{% url 'property_list' %}" class="btn btn-light mt-2">Explore Offers</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-3">
+                <div class="card" style="background: linear-gradient(135deg, var(--secondary-color), #5dd9cf);">
+                    <div class="card-body text-white">
+                        <h5 class="card-title">Flight Deals</h5>
+                        <p class="card-text">Book your flights at the best prices and save money on your travel.</p>
+                        <a href="{% url 'flight_search' %}" class="btn btn-light mt-2">Search Flights</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

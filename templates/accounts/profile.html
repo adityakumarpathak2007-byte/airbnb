@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - AirBNB Clone{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1><i class="fas fa-user-circle"></i> My Profile</h1>
+                <a href="{% url 'update_profile' %}" class="btn btn-primary">
+                    <i class="fas fa-edit"></i> Edit Profile
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    {% if profile.profile_image %}
+                        <img src="{{ profile.profile_image.url }}" class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                    {% else %}
+                        <div class="mb-3" style="width: 150px; height: 150px; margin: 0 auto; background: #ddd; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-user fa-4x text-muted"></i>
+                        </div>
+                    {% endif %}
+                    <h5 class="card-title">{{ profile.full_name }}</h5>
+                    <p class="card-text text-muted">@{{ user.username }}</p>
+                    <p class="card-text">
+                        <span class="badge bg-info">{{ profile.user_type|title }}</span>
+                        {% if profile.identity_verified %}
+                            <span class="badge bg-success"><i class="fas fa-check-circle"></i> Verified</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Not Verified</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Statistics</h5>
+                </div>
+                <div class="card-body text-center">
+                    <p>
+                        <strong>Bookings</strong><br>
+                        <span class="fs-4">{{ user.bookings.count }}</span>
+                    </p>
+                    <p>
+                        <strong>Listed Properties</strong><br>
+                        <span class="fs-4">{{ user.properties.count }}</span>
+                    </p>
+                    <p>
+                        <strong>Reviews</strong><br>
+                        <span class="fs-4">0</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Personal Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Name:</strong> {{ profile.full_name }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Email:</strong> {{ user.email }}</p>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Phone:</strong> {{ profile.phone }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Member Since:</strong> {{ user.date_joined|date:"M d, Y" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Address</h5>
+                </div>
+                <div class="card-body">
+                    <p>
+                        <strong>{{ profile.address }}</strong><br>
+                        {% if profile.city or profile.state %}
+                            {{ profile.city }}, {{ profile.state }} {{ profile.zip_code }}<br>
+                        {% endif %}
+                        {% if profile.country %}
+                            {{ profile.country }}
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Bio</h5>
+                </div>
+                <div class="card-body">
+                    <p>{{ profile.bio }}</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Account Settings</h5>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'update_user' %}" class="btn btn-outline-primary btn-sm me-2">
+                        <i class="fas fa-edit"></i> Edit User Information
+                    </a>
+                    <a href="#" class="btn btn-outline-warning btn-sm me-2">
+                        <i class="fas fa-lock"></i> Change Password
+                    </a>
+                    <a href="#" class="btn btn-outline-danger btn-sm">
+                        <i class="fas fa-sign-out-alt"></i> Delete Account
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

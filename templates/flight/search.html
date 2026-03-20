@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Flight Search - AirBNB Clone{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4"><i class="fas fa-plane"></i> Flight Search</h1>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="POST">
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="{{ form.departure_city.id_for_label }}">From</label>
+                            {{ form.departure_city }}
+                            {% if form.departure_city.errors %}
+                                <div class="text-danger small">{{ form.departure_city.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="{{ form.arrival_city.id_for_label }}">To</label>
+                            {{ form.arrival_city }}
+                            {% if form.arrival_city.errors %}
+                                <div class="text-danger small">{{ form.arrival_city.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="{{ form.departure_date.id_for_label }}">Departure Date</label>
+                            {{ form.departure_date }}
+                            {% if form.departure_date.errors %}
+                                <div class="text-danger small">{{ form.departure_date.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Search Flights
+                </button>
+            </form>
+        </div>
+    </div>
+
+    {% if flights %}
+        <h3 class="mb-3">Available Flights</h3>
+        <div class="row">
+            {% for flight in flights %}
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <h5 class="card-title">{{ flight.airline_name }}</h5>
+                                    <p class="card-text text-muted">{{ flight.flight_number }}</p>
+                                </div>
+                                <span class="badge bg-success">{{ flight.available_seats }} seats</span>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <small class="text-muted">Departure</small>
+                                        <p class="fw-bold">{{ flight.departure_time }}</p>
+                                        <small class="text-muted">{{ flight.departure_city }}</small>
+                                    </div>
+                                    <div class="col-6 text-end">
+                                        <small class="text-muted">Arrival</small>
+                                        <p class="fw-bold">{{ flight.arrival_time }}</p>
+                                        <small class="text-muted">{{ flight.arrival_city }}</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <small>
+                                    <i class="fas fa-plane"></i> {{ flight.aircraft_type }}<br>
+                                    <i class="fas fa-clock"></i> Duration: {{ flight.duration_hours|floatformat:1 }} hours<br>
+                                    <i class="fas fa-chair"></i> Class: {{ flight.cabin_class|title }}
+                                </small>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h6 class="text-danger fw-bold mb-0">${{ flight.base_price }}</h6>
+                                {% if user.is_authenticated %}
+                                    <a href="{% url 'book_flight' flight.id %}" class="btn btn-primary btn-sm">Book Now</a>
+                                {% else %}
+                                    <a href="{% url 'login' %}" class="btn btn-primary btn-sm">Book Now</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% elif form.is_bound %}
+        <div class="alert alert-info text-center">
+            <i class="fas fa-info-circle"></i> No flights found for your search criteria. Try adjusting your dates or destinations.
+        </div>
+    {% else %}
+        <div class="alert alert-info text-center">
+            <i class="fas fa-info-circle"></i> Enter your travel details and click "Search Flights" to begin.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

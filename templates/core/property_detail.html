@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ property.title }} - AirBNB Clone{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Image Gallery -->
+            <div class="card mb-4">
+                <div id="propertyCarousel" class="carousel slide" data-bs-ride="carousel">
+                    <div class="carousel-inner">
+                        {% if property.image %}
+                            <div class="carousel-item active">
+                                <img src="{{ property.image.url }}" class="d-block w-100" style="height: 400px; object-fit: cover;" alt="{{ property.title }}">
+                            </div>
+                        {% endif %}
+                        {% for image in images %}
+                            <div class="carousel-item">
+                                <img src="{{ image.image.url }}" class="d-block w-100" style="height: 400px; object-fit: cover;" alt="Property Image">
+                            </div>
+                        {% endfor %}
+                        {% if not property.image and not images %}
+                            <div class="carousel-item active">
+                                <img src="https://via.placeholder.com/800x400?text=Property" class="d-block w-100" style="height: 400px; object-fit: cover;" alt="{{ property.title }}">
+                            </div>
+                        {% endif %}
+                    </div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#propertyCarousel" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon"></span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#propertyCarousel" data-bs-slide="next">
+                        <span class="carousel-control-next-icon"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Property Details -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h1 class="card-title mb-3">{{ property.title }}</h1>
+                    
+                    <div class="mb-3">
+                        <span class="badge bg-info me-2">{{ property.property_type|title }}</span>
+                        <span class="badge bg-success me-2">{{ property.meal_option|title }}</span>
+                        {% if property.is_active %}
+                            <span class="badge bg-danger">Available</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Unavailable</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <h5 class="mb-3">
+                            <i class="fas fa-star text-warning"></i> 
+                            {{ average_rating|default:"No ratings" }}
+                            ({{ property.reviews_count }} reviews)
+                        </h5>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-map-marker-alt text-primary"></i> Location</h6>
+                            <p>{{ property.location }}, {{ property.city }}, {{ property.state }} {{ property.zip_code }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-user text-primary"></i> Host</h6>
+                            <p><a href="#">{{ property.owner.get_full_name|default:property.owner.username }}</a></p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <h6><i class="fas fa-bed text-primary"></i> Bedrooms</h6>
+                            <p class="fs-5">{{ property.bedrooms }}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h6><i class="fas fa-bath text-primary"></i> Bathrooms</h6>
+                            <p class="fs-5">{{ property.bathrooms }}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h6><i class="fas fa-users text-primary"></i> Max Guests</h6>
+                            <p class="fs-5">{{ property.max_guests }}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h6><i class="fas fa-dollar-sign text-primary"></i> Price/Night</h6>
+                            <p class="fs-5 text-danger fw-bold">${{ property.price_per_night }}</p>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5>Description</h5>
+                        <p>{{ property.description }}</p>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5>Amenities</h5>
+                        <div class="row">
+                            {% for amenity in property.get_amenities_list %}
+                                <div class="col-md-6 mb-2">
+                                    <i class="fas fa-check-circle text-success"></i> {{ amenity }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5>Availability</h5>
+                        <p>
+                            <strong>From:</strong> {{ property.available_from }}<br>
+                            <strong>To:</strong> {{ property.available_to }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reviews Section -->
+            <div class="card mb-4">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Reviews ({{ reviews.count }})</h5>
+                    <a href="{% url 'property_reviews' property.id %}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-eye"></i> View All
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% for review in reviews %}
+                        <div class="mb-4 pb-4 border-bottom">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="mb-1">{{ review.reviewer.get_full_name|default:review.reviewer.username }}</h6>
+                                    <p class="text-muted small mb-2">
+                                        <i class="fas fa-star text-warning"></i> {{ review.rating }} stars - {{ review.created_at|date:"M d, Y" }}
+                                    </p>
+                                </div>
+                            </div>
+                            <p>{{ review.comment }}</p>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted">No reviews yet. Be the first to review this property!</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Add Review Button -->
+            {% if user.is_authenticated %}
+                <div class="mb-4">
+                    <a href="{% url 'write_review' property.id %}" class="btn btn-primary btn-lg w-100">
+                        <i class="fas fa-pen"></i> Write a Review
+                    </a>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <a href="{% url 'login' %}">Log in</a> to share your review about this property.
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Booking Sidebar -->
+        <div class="col-md-4">
+            <div class="booking-panel sticky-top" style="top:20px;">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h3 class="card-title text-danger fw-bold mb-2">${{ property.price_per_night }} <small class="text-muted">/ night</small></h3>
+                        <p class="text-muted small mb-3">Average price. Enter dates to see total.</p>
+
+                        {% if property.is_active %}
+                        <form id="bookingForm" method="POST" action="{% url 'create_booking' property.id %}">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="checkin" class="form-label">Check-in</label>
+                                <input type="date" id="checkin" name="checkin" class="form-control" min="{{ property.available_from }}" max="{{ property.available_to }}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="checkout" class="form-label">Check-out</label>
+                                <input type="date" id="checkout" name="checkout" class="form-control" min="{{ property.available_from }}" max="{{ property.available_to }}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="guests" class="form-label">Guests</label>
+                                <select id="guests" name="guests" class="form-select"></select>
+                            </div>
+
+                            <div class="price-breakdown mb-3">
+                                <div class="d-flex justify-content-between"><span>Subtotal</span><span id="subtotal">$0</span></div>
+                                <div class="d-flex justify-content-between"><span>Cleaning fee</span><span id="cleaning">$0</span></div>
+                                <div class="d-flex justify-content-between"><span>Service fee</span><span id="service">$0</span></div>
+                                <hr>
+                                <div class="d-flex justify-content-between fw-bold"><span>Total</span><span id="total">$0</span></div>
+                            </div>
+
+                            <button id="bookNow" type="submit" class="btn btn-primary btn-lg w-100 mb-2">Book Now</button>
+                        </form>
+                        <div id="availabilityMsg" class="alert alert-success d-none"><i class="fas fa-check-circle"></i> Available</div>
+                        {% else %}
+                            <div class="alert alert-danger">Not available for the selected dates.</div>
+                        {% endif %}
+
+                        <hr>
+                        <h6 class="mb-2">Hosted by</h6>
+                        <p class="mb-1">{{ property.owner.get_full_name|default:property.owner.username }}</p>
+                        {% if property.owner.profile.identity_verified %}
+                            <p class="text-success small"><i class="fas fa-shield-alt"></i> Identity verified</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+        {% block extra_js %}
+        <script>
+        // Booking panel JS: populate guests and compute price
+        (function(){
+            const pricePerNight = parseFloat('{{ property.price_per_night }}') || 0;
+            const cleaningFeeFixed = 20.00; // simple fixed cleaning fee
+            const serviceRate = 0.10; // 10% service fee
+            const maxGuests = {{ property.max_guests|default:1 }};
+
+            // populate guests select
+            const guestsSelect = document.getElementById('guests');
+            for (let i=1;i<=maxGuests;i++){
+                const opt = document.createElement('option');
+                opt.value = i; opt.text = i + (i>1 ? ' guests' : ' guest');
+                guestsSelect.appendChild(opt);
+            }
+
+            function parseDate(v){ return v ? new Date(v+'T00:00:00') : null; }
+            function daysBetween(a,b){ if(!a||!b) return 0; return Math.max(0, Math.ceil((b - a)/ (1000*60*60*24))); }
+
+            const ci = document.getElementById('checkin');
+            const co = document.getElementById('checkout');
+            const subtotalEl = document.getElementById('subtotal');
+            const cleaningEl = document.getElementById('cleaning');
+            const serviceEl = document.getElementById('service');
+            const totalEl = document.getElementById('total');
+
+            function updatePrices(){
+                const d1 = parseDate(ci.value);
+                const d2 = parseDate(co.value);
+                const nights = daysBetween(d1,d2);
+                const subtotal = nights * pricePerNight;
+                const cleaning = nights>0 ? cleaningFeeFixed : 0;
+                const service = subtotal * serviceRate;
+                const total = subtotal + cleaning + service;
+
+                subtotalEl.textContent = '$' + subtotal.toFixed(2);
+                cleaningEl.textContent = '$' + cleaning.toFixed(2);
+                serviceEl.textContent = '$' + service.toFixed(2);
+                totalEl.textContent = '$' + total.toFixed(2);
+            }
+
+            [ci,co].forEach(function(el){ if(el) el.addEventListener('change', updatePrices); });
+            // initialize with defaults if available
+            updatePrices();
+        })();
+        </script>
+        {% endblock %}

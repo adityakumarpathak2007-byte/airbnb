@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}Flight Payment - AirBNB Clone{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="form-section">
+                <h2><i class="fas fa-credit-card"></i> Flight Payment</h2>
+
+                <div class="alert alert-info">
+                    <strong>Flight:</strong> {{ flight_booking.flight.flight_number }}<br>
+                    <strong>From:</strong> {{ flight_booking.flight.departure_city }} to {{ flight_booking.flight.arrival_city }}<br>
+                    <strong>Passengers:</strong> {{ flight_booking.number_of_passengers }}<br>
+                    <strong>Amount:</strong> <span class="text-danger fw-bold">${{ flight_booking.total_price }}</span>
+                </div>
+
+                {% if payment %}
+                    {% if payment.status == 'completed' %}
+                        <div class="alert alert-success text-center">
+                            <i class="fas fa-check-circle"></i> Payment Successful!<br>
+                            <strong>Booking Reference:</strong> {{ flight_booking.booking_reference }}<br>
+                            <strong>Transaction ID:</strong> {{ payment.transaction_id }}<br>
+                            Your flight is now confirmed.
+                        </div>
+                        <a href="{% url 'flight_booking_detail' flight_booking.id %}" class="btn btn-primary w-100">View Booking Details</a>
+                    {% else %}
+                        <form method="POST">
+                            {% csrf_token %}
+                            <div class="form-group mb-3">
+                                <label for="card-number">Card Number</label>
+                                <input type="text" class="form-control" id="card-number" placeholder="1234 5678 9012 3456" maxlength="16" required>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label for="expiry">Expiry Date</label>
+                                        <input type="text" class="form-control" id="expiry" placeholder="MM/YY" maxlength="5" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label for="cvv">CVV</label>
+                                        <input type="text" class="form-control" id="cvv" placeholder="123" maxlength="3" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label for="name">Cardholder Name</label>
+                                <input type="text" class="form-control" id="name" placeholder="John Doe" required>
+                            </div>
+
+                            <p class="text-muted small">This is a demo payment form. Enter any test card details to proceed.</p>
+
+                            <button type="submit" class="btn btn-primary w-100 btn-lg mb-2">
+                                <i class="fas fa-lock"></i> Pay ${{ flight_booking.total_price }}
+                            </button>
+                            <a href="{% url 'flight_booking_detail' flight_booking.id %}" class="btn btn-outline-secondary w-100">Cancel</a>
+                        </form>
+                    {% endif %}
+                {% else %}
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <h6 class="card-title">Payment Summary</h6>
+                                <p>
+                                    <span>Price per Passenger:</span>
+                                    <span class="float-end">${{ flight_booking.flight.base_price }}</span>
+                                </p>
+                                <p>
+                                    <span>× {{ flight_booking.number_of_passengers }} Passengers:</span>
+                                    <span class="float-end">${{ flight_booking.total_price }}</span>
+                                </p>
+                                <hr>
+                                <p>
+                                    <strong>Total Amount:</strong>
+                                    <span class="float-end text-danger fw-bold">${{ flight_booking.total_price }}</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="card-number">Card Number</label>
+                            <input type="text" class="form-control" id="card-number" placeholder="1234 5678 9012 3456" maxlength="16" required>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="expiry">Expiry Date</label>
+                                    <input type="text" class="form-control" id="expiry" placeholder="MM/YY" maxlength="5" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="cvv">CVV</label>
+                                    <input type="text" class="form-control" id="cvv" placeholder="123" maxlength="3" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="name">Cardholder Name</label>
+                            <input type="text" class="form-control" id="name" placeholder="John Doe" required>
+                        </div>
+
+                        <p class="text-muted small">This is a demo payment form. Enter any test card details to proceed.</p>
+
+                        <button type="submit" class="btn btn-primary w-100 btn-lg mb-2">
+                            <i class="fas fa-lock"></i> Confirm Payment
+                        </button>
+                        <a href="{% url 'flight_booking_detail' flight_booking.id %}" class="btn btn-outline-secondary w-100">Cancel</a>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

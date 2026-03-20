@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-bell"></i> Notifications</h2>
+                <div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="markAllRead">
+                        Mark All as Read
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Tabs -->
+            <ul class="nav nav-tabs mb-4" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all" type="button" role="tab">
+                        All <span class="badge bg-primary ms-2">{{ unread_count }}</span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="booking-tab" data-bs-toggle="tab" data-bs-target="#booking" type="button" role="tab">
+                        <i class="fas fa-calendar"></i> Bookings
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="message-tab" data-bs-toggle="tab" data-bs-target="#message" type="button" role="tab">
+                        <i class="fas fa-comment"></i> Messages
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="review-tab" data-bs-toggle="tab" data-bs-target="#review" type="button" role="tab">
+                        <i class="fas fa-star"></i> Reviews
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="system-tab" data-bs-toggle="tab" data-bs-target="#system" type="button" role="tab">
+                        <i class="fas fa-info-circle"></i> System
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Notifications List -->
+            <div class="tab-content">
+                <!-- All Notifications -->
+                <div class="tab-pane fade show active" id="all" role="tabpanel">
+                    {% for notification in notifications %}
+                        <div class="card mb-3 shadow-sm {% if not notification.is_read %}border-left border-3 border-primary{% endif %}" data-notification-id="{{ notification.id }}">
+                            <div class="card-body p-4">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <!-- Icon based on type -->
+                                        <div class="mb-2">
+                                            {% if notification.notification_type == 'booking' %}
+                                                <span class="badge bg-info"><i class="fas fa-calendar-check"></i> Booking</span>
+                                            {% elif notification.notification_type == 'message' %}
+                                                <span class="badge bg-primary"><i class="fas fa-comment"></i> Message</span>
+                                            {% elif notification.notification_type == 'review' %}
+                                                <span class="badge bg-warning"><i class="fas fa-star"></i> Review</span>
+                                            {% elif notification.notification_type == 'price_alert' %}
+                                                <span class="badge bg-danger"><i class="fas fa-bell"></i> Price Alert</span>
+                                            {% elif notification.notification_type == 'system' %}
+                                                <span class="badge bg-secondary"><i class="fas fa-info-circle"></i> System</span>
+                                            {% else %}
+                                                <span class="badge bg-light"><i class="fas fa-envelope"></i> {{ notification.get_notification_type_display }}</span>
+                                            {% endif %}
+                                        </div>
+
+                                        <h6 class="card-title mb-2">{{ notification.title }}</h6>
+                                        <p class="card-text text-muted mb-3">{{ notification.description }}</p>
+
+                                        <!-- Action Buttons -->
+                                        <div class="mb-2">
+                                            {% if notification.related_booking %}
+                                                <a href="{% url 'booking_detail' notification.related_booking.id %}" class="btn btn-sm btn-primary">
+                                                    View Booking
+                                                </a>
+                                            {% endif %}
+                                            {% if notification.related_property %}
+                                                <a href="{% url 'property_detail' notification.related_property.id %}" class="btn btn-sm btn-outline-primary">
+                                                    View Property
+                                                </a>
+                                            {% endif %}
+                                            {% if notification.related_message %}
+                                                <a href="{% url 'messages' %}" class="btn btn-sm btn-outline-primary">
+                                                    View Message
+                                                </a>
+                                            {% endif %}
+                                        </div>
+
+                                        <small class="text-muted">{{ notification.created_at|timesince }} ago</small>
+                                    </div>
+
+                                    <!-- Unread Indicator & Actions -->
+                                    <div class="text-end">
+                                        {% if not notification.is_read %}
+                                            <div class="mb-2">
+                                                <span class="badge bg-primary rounded-pill">Unread</span>
+                                            </div>
+                                        {% endif %}
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="deleteNotification({{ notification.id }})">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="alert alert-info">
+                            <i class="fas fa-inbox"></i> You're all caught up! No new notifications.
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Booking Notifications -->
+                <div class="tab-pane fade" id="booking" role="tabpanel">
+                    {% for notification in notifications %}
+                        {% if notification.notification_type == 'booking' %}
+                            <!-- Same card structure as above -->
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <!-- Message Notifications -->
+                <div class="tab-pane fade" id="message" role="tabpanel">
+                    {% for notification in notifications %}
+                        {% if notification.notification_type == 'message' %}
+                            <!-- Same card structure as above -->
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <!-- Review Notifications -->
+                <div class="tab-pane fade" id="review" role="tabpanel">
+                    {% for notification in notifications %}
+                        {% if notification.notification_type == 'review' %}
+                            <!-- Same card structure as above -->
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <!-- System Notifications -->
+                <div class="tab-pane fade" id="system" role="tabpanel">
+                    {% for notification in notifications %}
+                        {% if notification.notification_type == 'system' %}
+                            <!-- Same card structure as above -->
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj %}
+                <nav class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1">First</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                            </li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                            </li>
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function deleteNotification(notificationId) {
+    if (confirm('Delete this notification?')) {
+        const element = document.querySelector(`[data-notification-id="${notificationId}"]`);
+        element.remove();
+    }
+}
+
+document.getElementById('markAllRead')?.addEventListener('click', function() {
+    fetch('{% url "mark_notifications_read" %}', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]')?.value
+        }
+    }).then(response => location.reload());
+});
+</script>
+
+<style>
+.border-left {
+    border-left: 4px solid !important;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Flight Booking - AirBNB Clone{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h2 class="mb-0">Flight Booking Details</h2>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Booking Reference</h6>
+                            <p class="fw-bold">{{ flight_booking.booking_reference }}</p>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <h6 class="text-muted">Status</h6>
+                            {% if flight_booking.status == 'pending' %}
+                                <p><span class="badge bg-warning">Pending</span></p>
+                            {% elif flight_booking.status == 'confirmed' %}
+                                <p><span class="badge bg-success">Confirmed</span></p>
+                            {% elif flight_booking.status == 'completed' %}
+                                <p><span class="badge bg-info">Completed</span></p>
+                            {% else %}
+                                <p><span class="badge bg-danger">Cancelled</span></p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <h5>Flight Information</h5>
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <p><strong>Airline:</strong> {{ flight_booking.flight.airline_name }}</p>
+                            <p><strong>Flight:</strong> {{ flight_booking.flight.flight_number }}</p>
+                            <p><strong>From:</strong> {{ flight_booking.flight.departure_city }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Departure:</strong> {{ flight_booking.flight.departure_time }}</p>
+                            <p><strong>To:</strong> {{ flight_booking.flight.arrival_city }}</p>
+                            <p><strong>Arrival:</strong> {{ flight_booking.flight.arrival_time }}</p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <h5>Passenger Information</h5>
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <p><strong>Name:</strong> {{ flight_booking.first_name }} {{ flight_booking.last_name }}</p>
+                            <p><strong>Email:</strong> {{ flight_booking.email }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Phone:</strong> {{ flight_booking.phone }}</p>
+                            <p><strong>Passport:</strong> {{ flight_booking.passport_number }}</p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <h5>Booking Summary</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Number of Passengers:</strong> {{ flight_booking.number_of_passengers }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Price per Passenger:</strong> ${{ flight_booking.flight.base_price }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Price Summary</h5>
+                </div>
+                <div class="card-body">
+                    <p>
+                        Price per Passenger: <span class="float-end">${{ flight_booking.flight.base_price }}</span>
+                    </p>
+                    <p>
+                        × {{ flight_booking.number_of_passengers }} Passenger(s): <span class="float-end">${{ flight_booking.total_price }}</span>
+                    </p>
+                    <hr>
+                    <h6>
+                        Total: <span class="float-end text-danger fw-bold">${{ flight_booking.total_price }}</span>
+                    </h6>
+
+                    {% if flight_booking.status == 'pending' and not payment %}
+                        <form method="POST" action="{% url 'flight_payment' flight_booking.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary w-100 mt-3">
+                                <i class="fas fa-credit-card"></i> Complete Payment
+                            </button>
+                        </form>
+                    {% elif payment %}
+                        <div class="alert alert-success mt-3">
+                            <i class="fas fa-check-circle"></i> Payment {{ payment.status }}
+                            <br><small>Transaction ID: {{ payment.transaction_id }}</small>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
